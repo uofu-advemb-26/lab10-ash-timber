@@ -6,3 +6,7 @@ Consistently ~30mA.
 
 Consistently ~35mA. 1 thread ~= 5mA.
 
+# Part 3 -- busyloop, no thread
+
+Consistently ~21mA. Much more stable.
+
