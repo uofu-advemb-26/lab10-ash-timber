@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#pragma GCC optimize ("O0")
+
 #include <pico/time.h>
 #include <stdio.h>
 
@@ -45,13 +47,17 @@ void blink_loop(__unused void *params) {
 int main( void )
 {
     stdio_init_all();
-    const char *rtos_name;
-    rtos_name = "FreeRTOS";
-    TaskHandle_t task;
-    // xTaskCreate(main_task, "MainThread",
-    //             MAIN_TASK_STACK_SIZE, NULL, MAIN_TASK_PRIORITY, &task);
-    xTaskCreate(blink_loop, "BlinkThread",
-                BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
-    vTaskStartScheduler();
+    // const char *rtos_name;
+    // rtos_name = "FreeRTOS";
+
+    while (1) {
+        uint32_t k;
+        for (int i = 0; i < 30; i++) {
+            uint32_t j = 0;
+            j = ((~j >> i) + 1) * 27644437;
+            k = j;
+        }
+    }
+    
     return 0;
 }
