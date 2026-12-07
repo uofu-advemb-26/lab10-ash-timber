@@ -27,12 +27,12 @@ void blink_loop(__unused void *params) {
     while (true) {
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
         if (count++ % 11) on = !on;
-        sleep_ms(500);
+        vTaskDelay(500);
     }
 }
 
 // void main_task(__unused void *params) {
-//     xTaskCreate(blink_task, "BlinkThread",
+//     xTaskCreate(blink_loop, "BlinkThread",
 //                 BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
 //     char c;
 //     while(c = getchar()) {
@@ -47,8 +47,11 @@ int main( void )
     stdio_init_all();
     const char *rtos_name;
     rtos_name = "FreeRTOS";
-
-    blink_loop(NULL);
-    
+    TaskHandle_t task;
+    // xTaskCreate(main_task, "MainThread",
+    //             MAIN_TASK_STACK_SIZE, NULL, MAIN_TASK_PRIORITY, &task);
+    xTaskCreate(blink_loop, "BlinkThread",
+                BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
+    vTaskStartScheduler();
     return 0;
 }
