@@ -10,3 +10,7 @@ Consistently ~35mA. 1 thread ~= 5mA.
 
 Consistently ~21mA. Much more stable.
 
+# Part 4 -- GPIO interrupt
+
+1kHz ~ 18mA, 100kHz ~ 20mA, 1mHz ~ 21mA.
+
