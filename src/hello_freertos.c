@@ -1,63 +1,34 @@
-/**
- * Copyright (c) 2022 Raspberry Pi (Trading) Ltd.
- *
- * SPDX-License-Identifier: BSD-3-Clause
- */
-
-#pragma GCC optimize ("O0")
-
-#include <pico/time.h>
 #include <stdio.h>
+#include <pico/stdlib.h>
+#include <pico/sync.h>
 
-#include "FreeRTOS.h"
-#include "task.h"
+#define IN_PIN 2
+#define OUT_PIN 3
 
-#include "pico/stdlib.h"
-#include "pico/multicore.h"
-#include "pico/cyw43_arch.h"
-
-int count = 0;
-bool on = false;
-
-#define MAIN_TASK_PRIORITY      ( tskIDLE_PRIORITY + 1UL )
-#define BLINK_TASK_PRIORITY     ( tskIDLE_PRIORITY + 2UL )
-#define MAIN_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
-#define BLINK_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
-
-void blink_loop(__unused void *params) {
-    hard_assert(cyw43_arch_init() == PICO_OK);
-    while (true) {
-        cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
-        if (count++ % 11) on = !on;
-        vTaskDelay(500);
+int toggle = 1;
+void irq_callback(uint gpio, uint32_t event_mask)
+{
+    if (gpio != IN_PIN) return;
+    toggle = !toggle;
+    if (event_mask & GPIO_IRQ_EDGE_RISE) {
+        gpio_put(OUT_PIN, true);
+    } else if (event_mask & GPIO_IRQ_EDGE_FALL) {
+        gpio_put(OUT_PIN, false);
     }
 }
 
-// void main_task(__unused void *params) {
-//     xTaskCreate(blink_loop, "BlinkThread",
-//                 BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
-//     char c;
-//     while(c = getchar()) {
-//         if (c <= 'z' && c >= 'a') putchar(c - 32);
-//         else if (c >= 'A' && c <= 'Z') putchar(c + 32);
-//         else putchar(c);
-//     }
-// }
-
-int main( void )
+int main(void)
 {
     stdio_init_all();
-    // const char *rtos_name;
-    // rtos_name = "FreeRTOS";
 
-    while (1) {
-        uint32_t k;
-        for (int i = 0; i < 30; i++) {
-            uint32_t j = 0;
-            j = ((~j >> i) + 1) * 27644437;
-            k = j;
-        }
-    }
-    
+    gpio_init(IN_PIN);
+    gpio_set_dir(IN_PIN, GPIO_IN);
+
+    gpio_init(OUT_PIN);
+    gpio_set_dir(OUT_PIN, GPIO_OUT);
+    gpio_put(OUT_PIN, toggle);
+
+    gpio_set_irq_enabled_with_callback(IN_PIN, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL , true, irq_callback);
+    while(1) __wfi();
     return 0;
 }
