@@ -18,3 +18,7 @@ Consistently ~21mA. Much more stable.
 
 Consistently 18.5-18.7mA.
 
+# Part 6 -- dormant
+
+Consistently stays at .66mA after going into dormant state.
+
