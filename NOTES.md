@@ -14,3 +14,7 @@ Consistently ~21mA. Much more stable.
 
 1kHz ~ 18mA, 100kHz ~ 20mA, 1mHz ~ 21mA.
 
+# Part 5 -- sleeping
+
+Consistently 18.5-18.7mA.
+
